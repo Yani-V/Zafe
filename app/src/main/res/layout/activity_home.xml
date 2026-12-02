@@ -170,9 +170,9 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/home_3tarjetas" />
 
-    <!-- Lista de productos (con scroll) -->
-    <ScrollView
-        android:id="@+id/home_scrollZafe"
+    <!-- Lista de productos -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/home_listaProductos"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="16dp"
@@ -182,17 +182,33 @@
         app:layout_constraintBottom_toTopOf="@id/home_btnProductoZafe"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/home_buscarZafe">
+        app:layout_constraintTop_toBottomOf="@id/home_buscarZafe" />
 
-        <!-- Contenedor de la lista de productos -->
-        <LinearLayout
-            android:id="@+id/home_listaProductos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+    <!-- Aviso de carga -->
+    <ProgressBar
+        android:id="@+id/home_progreso"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/home_listaProductos"
+        app:layout_constraintEnd_toEndOf="@id/home_listaProductos"
+        app:layout_constraintStart_toStartOf="@id/home_listaProductos"
+        app:layout_constraintTop_toTopOf="@id/home_listaProductos" />
 
-        </LinearLayout>
-    </ScrollView>
+    <!-- Mensaje de error o lista vacía -->
+    <TextView
+        android:id="@+id/home_mensaje"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:gravity="center"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/home_listaProductos"
+        app:layout_constraintEnd_toEndOf="@id/home_listaProductos"
+        app:layout_constraintStart_toStartOf="@id/home_listaProductos"
+        app:layout_constraintTop_toTopOf="@id/home_listaProductos" />
 
     <!-- Botón + Producto -->
     <TextView
