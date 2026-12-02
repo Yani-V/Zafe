@@ -9,13 +9,15 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import android.view.View;
 
-import com.google.firebase.firestore.FirebaseFirestore;
+import okhttp3.ResponseBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class DetalleProductoActivity extends AppCompatActivity {
     TextView txtNombreDetalle, txtEstado, txtAlerta, txtStock, txtStockMinimo, txtCodigo, txtPrecio, txtVencimiento, txtProveedor, txtUbicacion;
     ImageView btnVolver;
     Button btnEliminarr, btnEditar;
-    FirebaseFirestore db = FirebaseFirestore.getInstance();
     String idProducto;
 
     @Override
@@ -50,12 +52,10 @@ public class DetalleProductoActivity extends AppCompatActivity {
             txtProveedor.setText(intent.getStringExtra("proveedor"));
             txtUbicacion.setText(intent.getStringExtra("ubicacion"));
 
-            // El estado se calcula con los datos del producto.
             String vencimiento = intent.getStringExtra("vencimiento");
             String estado = ProductoUtil.estado(intent.getStringExtra("stock"), intent.getStringExtra("minimo"), vencimiento);
             ProductoUtil.aplicarEstado(txtEstado, estado);
 
-            // El aviso rojo solo aparece si el producto está vencido.
             if (ProductoUtil.VENCIDO.equals(estado)) {
                 long dias = ProductoUtil.diasVencido(ProductoUtil.parseFecha(vencimiento));
                 txtAlerta.setText("Venció el " + vencimiento + ", hace " + dias + (dias == 1 ? " día." : " días."));
@@ -69,17 +69,33 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         btnEliminarr.setOnClickListener(v -> {
             btnEliminarr.setEnabled(false);
-            // Se borra el documento de Firestore.
-            db.collection("productos").document(idProducto).delete()
-                    .addOnSuccessListener(x -> {
-                        Toast.makeText(this, "Producto eliminado", Toast.LENGTH_SHORT).show();
+            int id = 0;
+            try {
+                id = Integer.parseInt(idProducto);
+            } catch (Exception e) {
+                Toast.makeText(this, "ID inválido", Toast.LENGTH_SHORT).show();
+                btnEliminarr.setEnabled(true);
+                return;
+            }
 
+            ApiCliente.get().eliminar(id).enqueue(new Callback<ResponseBody>() {
+                @Override
+                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                    if (response.isSuccessful()) {
+                        Toast.makeText(DetalleProductoActivity.this, "Producto eliminado", Toast.LENGTH_SHORT).show();
                         finish();
-                    })
-                    .addOnFailureListener(e -> {
+                    } else {
                         btnEliminarr.setEnabled(true);
-                        Toast.makeText(this, "Error al eliminar: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    });
+                        Toast.makeText(DetalleProductoActivity.this, "Error al eliminar: " + response.code(), Toast.LENGTH_LONG).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<ResponseBody> call, Throwable t) {
+                    btnEliminarr.setEnabled(true);
+                    Toast.makeText(DetalleProductoActivity.this, "Error al eliminar: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
         });
 
         btnEditar.setOnClickListener(v -> {
