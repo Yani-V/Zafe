@@ -41,6 +41,7 @@
             android:name=".DetalleProductoActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <uses-permission android:name="android.permission.INTERNET" />
     </application>
 
 </manifest>
