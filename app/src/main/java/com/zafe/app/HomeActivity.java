@@ -7,29 +7,33 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import java.util.ArrayList;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.IOException;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class HomeActivity extends AppCompatActivity {
     Button home_btnSalirZafe;
-    TextView home_btnProductoZafe, home_numProductosZafe, home_numStockBajoZafe, home_numVencidosZafe;
+    TextView home_btnProductoZafe, home_numProductosZafe, home_numStockBajoZafe,
+            home_numVencidosZafe, home_mensaje;
     EditText home_buscarZafe;
-    LinearLayout home_listaProductos;
-    FirebaseFirestore db = FirebaseFirestore.getInstance();
+    RecyclerView home_listaProductos;
+    ProgressBar home_progreso;
 
-    // Productos que vienen de Firestore
-    List<Producto> productos = new ArrayList<>();
-
-    // Datos de un producto (el id es el del documento en Firestore)
-    static class Producto {
-        String id, nombre, codigo, stock, minimo, precio, vencimiento, proveedor, ubicacion;
-    }
+    ProductoAdapter adapter;
+    Call<List<Producto>> llamada;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,132 +47,145 @@ public class HomeActivity extends AppCompatActivity {
         home_numStockBajoZafe = findViewById(R.id.home_numStockBajoZafe);
         home_numVencidosZafe = findViewById(R.id.home_numVencidosZafe);
         home_listaProductos = findViewById(R.id.home_listaProductos);
+        home_progreso = findViewById(R.id.home_progreso);
+        home_mensaje = findViewById(R.id.home_mensaje);
+
+        adapter = new ProductoAdapter(this::abrirDetalle);
+        home_listaProductos.setLayoutManager(new LinearLayoutManager(this));
+        home_listaProductos.setAdapter(adapter);
 
         home_btnSalirZafe.setOnClickListener(v -> {
             startActivity(new Intent(HomeActivity.this, IniciarActivity.class));
             finish();
         });
 
-        home_btnProductoZafe.setOnClickListener(v -> {
-            startActivity(new Intent(HomeActivity.this, NuevoProductoActivity.class));
-        });
+        home_btnProductoZafe.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, NuevoProductoActivity.class)));
 
-        // Buscador: vuelve a dibujar la lista con lo que se escribe
         home_buscarZafe.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
-                mostrarProductos(s.toString());
+                adapter.filtrar(s.toString());
+                mostrarVacioSiHaceFalta();
             }
             @Override public void afterTextChanged(Editable s) {}
         });
     }
 
-    // Se ejecuta cada vez que se vuelve al Home, así aparece lo que se agregó, editó o borró
+    // Al volver al Home se pide la lista de nuevo, así se ve lo agregado, editado o borrado
     @Override
     protected void onResume() {
         super.onResume();
         cargarProductos();
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (llamada != null) {
+            llamada.cancel();
+        }
+    }
+
     private void cargarProductos() {
-        db.collection("productos").get()
-                .addOnSuccessListener(snapshot -> {
-                    productos.clear();
-                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                        Producto p = new Producto();
-                        p.id = doc.getId();
-                        p.nombre = texto(doc, "nombre");
-                        p.codigo = texto(doc, "codigo_barras");
-                        p.stock = texto(doc, "cantidad_stock");
-                        p.minimo = texto(doc, "stock_minimo");
-                        p.precio = texto(doc, "precio_unitario");
-                        p.vencimiento = texto(doc, "vencimiento");
-                        p.proveedor = texto(doc, "proveedor");
-                        p.ubicacion = texto(doc, "ubicacion");
-                        productos.add(p);
-                    }
-                    mostrarProductos(home_buscarZafe.getText().toString());
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error al leer Firestore: " + e.getMessage(), Toast.LENGTH_LONG).show());
-    }
+        home_progreso.setVisibility(View.VISIBLE);
+        home_mensaje.setVisibility(View.GONE);
 
-    // Lee un campo del documento como texto, sin importar si en Firestore es texto o número
-    private String texto(DocumentSnapshot doc, String campo) {
-        Object valor = doc.get(campo);
-        if (valor == null) {
-            return "";
-        }
-        // Un número entero (20.0) se muestra sin decimales (20)
-        if (valor instanceof Number) {
-            double d = ((Number) valor).doubleValue();
-            if (d == Math.floor(d)) {
-                return String.valueOf((long) d);
+        llamada = ApiCliente.get().listar();
+        llamada.enqueue(new Callback<List<Producto>>() {
+            @Override
+            public void onResponse(Call<List<Producto>> call, Response<List<Producto>> response) {
+                home_progreso.setVisibility(View.GONE);
+                if (response.isSuccessful() && response.body() != null) {
+                    adapter.setProductos(response.body());
+                    adapter.filtrar(home_buscarZafe.getText().toString());
+                    actualizarContadores();
+                    mostrarVacioSiHaceFalta();
+                } else {
+                    mostrarMensaje(mensajeDeLaApi(response));
+                }
             }
-        }
-        return String.valueOf(valor);
+
+            @Override
+            public void onFailure(Call<List<Producto>> call, Throwable t) {
+                if (call.isCanceled()) {
+                    return;
+                }
+                home_progreso.setVisibility(View.GONE);
+                if (t instanceof IOException) {
+                    mostrarMensaje("Sin conexión o el servidor no responde. Revisá internet e intentá de nuevo en unos segundos.");
+                } else {
+                    mostrarMensaje("No se pudieron leer los productos.");
+                }
+            }
+        });
     }
 
-    // Dibuja una tarjeta por cada producto y actualiza los 3 contadores de arriba
-    private void mostrarProductos(String filtro) {
-        home_listaProductos.removeAllViews();
-        String q = filtro.trim().toLowerCase();
+    // Devuelve el mensaje de error que mandó la API ({"error": "..."}) o uno genérico
+    private String mensajeDeLaApi(Response<?> response) {
+        String mensaje = "Error del servidor (" + response.code() + ")";
+        try {
+            if (response.errorBody() != null) {
+                JsonObject json = JsonParser.parseString(response.errorBody().string()).getAsJsonObject();
+                if (json.has("error")) {
+                    mensaje = json.get("error").getAsString();
+                }
+            }
+        } catch (Exception ignorada) {
+            // se queda con el mensaje genérico
+        }
+        return mensaje;
+    }
+
+    // Los contadores cuentan todos los productos, aunque el buscador esconda alguno
+    private void actualizarContadores() {
         int vencidos = 0;
         int stockBajo = 0;
+        List<Producto> todos = adapter.getTodos();
 
-        for (Producto p : productos) {
-            String estado = ProductoUtil.estado(p.stock, p.minimo, p.vencimiento);
-            // Los contadores cuentan todos los productos, aunque el buscador esconda alguno
-            if (ProductoUtil.VENCIDO.equals(estado)) {
+        for (Producto p : todos) {
+            String stock = String.valueOf(p.getCantidadStock());
+            String minimo = String.valueOf(p.getStockMinimo());
+            String vencimiento = ProductoUtil.fechaApiAUi(p.getFechaVencimiento());
+
+            if (ProductoUtil.VENCIDO.equals(ProductoUtil.estado(stock, minimo, vencimiento))) {
                 vencidos++;
             }
-            if (ProductoUtil.stockBajo(p.stock, p.minimo)) {
+            if (ProductoUtil.stockBajo(stock, minimo)) {
                 stockBajo++;
             }
-
-            if (!q.isEmpty() && !p.nombre.toLowerCase().contains(q)) {
-                continue;
-            }
-
-            View card = getLayoutInflater().inflate(R.layout.item_producto, home_listaProductos, false);
-
-            // Proveedor y ciudad (de "El Bolsón - Río Negro" se muestra solo "El Bolsón")
-            String ciudad = p.ubicacion.split(" - ")[0];
-            String lineaProveedor = ciudad.isEmpty() ? p.proveedor : p.proveedor + " · " + ciudad;
-
-            double precio = ProductoUtil.parseNumero(p.precio);
-            boolean tieneFecha = ProductoUtil.parseFecha(p.vencimiento) != null;
-
-            ((TextView) card.findViewById(R.id.home_nombreProducto1)).setText(p.nombre);
-            ((TextView) card.findViewById(R.id.home_proveedorProducto1)).setText(lineaProveedor);
-            ((TextView) card.findViewById(R.id.home_cantidadProducto1)).setText(p.stock);
-            ((TextView) card.findViewById(R.id.home_minimoProducto1)).setText("/  mín. " + p.minimo);
-            ((TextView) card.findViewById(R.id.home_precioPesosProducto1)).setText(ProductoUtil.formatoPesos(precio));
-            ((TextView) card.findViewById(R.id.home_precioDolarProducto1)).setText(ProductoUtil.formatoDolares(precio));
-            ((TextView) card.findViewById(R.id.home_vencimientoProducto1))
-                    .setText(tieneFecha ? p.vencimiento : "Sin vencimiento");
-            ProductoUtil.aplicarEstado((TextView) card.findViewById(R.id.home_estadoProducto1), estado);
-
-            card.setOnClickListener(v -> abrirDetalle(p));
-            home_listaProductos.addView(card);
         }
 
-        home_numProductosZafe.setText(String.valueOf(productos.size()));
+        home_numProductosZafe.setText(String.valueOf(todos.size()));
         home_numStockBajoZafe.setText(String.valueOf(stockBajo));
         home_numVencidosZafe.setText(String.valueOf(vencidos));
     }
 
+    private void mostrarMensaje(String texto) {
+        home_mensaje.setText(texto);
+        home_mensaje.setVisibility(View.VISIBLE);
+    }
+
+    private void mostrarVacioSiHaceFalta() {
+        if (adapter.cantidadVisibles() == 0) {
+            mostrarMensaje("No hay productos para mostrar.");
+        } else {
+            home_mensaje.setVisibility(View.GONE);
+        }
+    }
+
+    // Se mandan los mismos extras de siempre; el Detalle los usa para mostrar el producto
     private void abrirDetalle(Producto p) {
         Intent i = new Intent(HomeActivity.this, DetalleProductoActivity.class);
-        i.putExtra("id", p.id);
-        i.putExtra("nombre", p.nombre);
-        i.putExtra("codigo", p.codigo);
-        i.putExtra("stock", p.stock);
-        i.putExtra("minimo", p.minimo);
-        i.putExtra("precio", p.precio);
-        i.putExtra("vencimiento", p.vencimiento);
-        i.putExtra("proveedor", p.proveedor);
-        i.putExtra("ubicacion", p.ubicacion);
+        i.putExtra("id", String.valueOf(p.getId()));
+        i.putExtra("nombre", p.getNombre());
+        i.putExtra("codigo", p.getCodigoBarras());
+        i.putExtra("stock", String.valueOf(p.getCantidadStock()));
+        i.putExtra("minimo", String.valueOf(p.getStockMinimo()));
+        i.putExtra("precio", String.valueOf(p.getPrecioUnitario()));
+        i.putExtra("vencimiento", ProductoUtil.fechaApiAUi(p.getFechaVencimiento()));
+        i.putExtra("proveedor", p.getProveedor());
+        i.putExtra("ubicacion", p.getUbicacion());
         startActivity(i);
     }
 }
