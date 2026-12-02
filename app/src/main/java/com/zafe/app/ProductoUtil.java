@@ -112,4 +112,25 @@ public class ProductoUtil {
     public static String formatoDolares(double pesos) {
         return String.format(new Locale("es", "AR"), "US$ %,.2f", pesos / TIPO_CAMBIO);
     }
+
+    // De "2026-10-17" (API) a "17/10/2026" (pantalla). Si viene vacía, devuelve "".
+    public static String fechaApiAUi(String fecha) {
+        if (fecha == null || fecha.trim().isEmpty()) {
+            return "";
+        }
+        String[] p = fecha.trim().split("[T ]")[0].split("-");
+        if (p.length == 3) {
+            return p[2] + "/" + p[1] + "/" + p[0];
+        }
+        return fecha;
+    }
+
+    // De "17/10/2026" (pantalla) a "2026-10-17" (API). Si no es válida, devuelve null.
+    public static String fechaUiAApi(String fecha) {
+        Date d = parseFecha(fecha);
+        if (d == null) {
+            return null;
+        }
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(d);
+    }
 }
