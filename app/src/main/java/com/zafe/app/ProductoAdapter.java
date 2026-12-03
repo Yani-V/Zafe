@@ -1,5 +1,6 @@
 package com.zafe.app;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,7 +20,6 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.VH> {
     }
 
     private final AlHacerClic listener;
-    // todos = lista completa de la API. visibles = la que se muestra según el buscador
     private final List<Producto> todos = new ArrayList<>();
     private final List<Producto> visibles = new ArrayList<>();
 
@@ -35,7 +35,6 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.VH> {
         notifyDataSetChanged();
     }
 
-    // Filtra sin pedirle nada a la API: busca por nombre o código, sin importar mayúsculas
     public void filtrar(String texto) {
         String q = texto == null ? "" : texto.trim().toLowerCase(Locale.getDefault());
         visibles.clear();
@@ -73,8 +72,25 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.VH> {
         String vencimiento = ProductoUtil.fechaApiAUi(p.getFechaVencimiento());
 
         h.nombre.setText(p.getNombre());
-        h.stock.setText("Stock: " + stock);
-        h.estado.setText(String.valueOf(ProductoUtil.estado(stock, minimo, vencimiento)));
+        h.precio.setText("$" + p.getPrecioUnitario());
+        h.vencimiento.setText("Vence: " + vencimiento);
+        h.stock.setText("Stock: " + stock + " / mín. " + minimo);
+        h.proveedor.setText("Proveedor: " + p.getProveedor());
+
+        String estado = String.valueOf(ProductoUtil.estado(stock, minimo, vencimiento));
+        h.estado.setText(estado);
+
+        if (estado.equals("Vencido")) {
+            h.estado.setBackgroundResource(R.drawable.bg_badge_vencido);
+            h.estado.setTextColor(Color.parseColor("#c0392b"));
+        } else if (estado.equals("Stock bajo")) {
+            h.estado.setBackgroundResource(R.drawable.bg_badge_stock_bajo);
+            h.estado.setTextColor(Color.parseColor("#b7791f"));
+        } else {
+            h.estado.setBackgroundResource(R.drawable.bg_badge_vigente);
+            h.estado.setTextColor(Color.parseColor("#1e8449"));
+        }
+
         h.itemView.setOnClickListener(v -> listener.abrir(p));
     }
 
@@ -84,13 +100,16 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView nombre, stock, estado;
+        TextView nombre, stock, estado, precio, vencimiento, proveedor;
 
         VH(@NonNull View itemView) {
             super(itemView);
             nombre = itemView.findViewById(R.id.item_nombre);
             stock = itemView.findViewById(R.id.item_stock);
             estado = itemView.findViewById(R.id.item_estado);
+            precio = itemView.findViewById(R.id.item_precio);
+            vencimiento = itemView.findViewById(R.id.item_vencimiento);
+            proveedor = itemView.findViewById(R.id.item_proveedor);
         }
     }
 }
