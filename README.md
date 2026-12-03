@@ -31,7 +31,15 @@ El proyecto ZAFE comenzó como trabajo grupal en el TP N.º 1. Desde el TP N.º 
 |----------------------------------------------------------------------------------------------|
 ---
 
-## 2. Cómo correrla
+2 ## Descargar la APK
+
+La APK lista para instalar está en la sección de Releases del repositorio:
+[Descargar app-debug.apk (v1.0)](ENLACE-DEL-RELEASE)
+
+Para instalarla en un celular Android hay que permitir la instalación desde orígenes desconocidos. Para usarla se necesita una cuenta: se puede crear desde "Crear cuenta" o usar el usuario de prueba indicado en el mensaje del campus.
+
+
+## 3. Cómo correrla
 
 **Requisitos**
 
@@ -58,7 +66,7 @@ El proyecto ZAFE comenzó como trabajo grupal en el TP N.º 1. Desde el TP N.º 
 
 ---
 
-## 3. Pantallas
+## 4. Pantallas
 
 | Activity                  | Qué muestra | Desde dónde se llega | Datos que recibe |
 |---------------------------| --- | --- | --- |
@@ -82,7 +90,7 @@ El proyecto ZAFE comenzó como trabajo grupal en el TP N.º 1. Desde el TP N.º 
 | ![04.HomeActivity.jpg](Capturas_app_Zafe/04.HomeActivity.jpg) | ![05.DetalleProductoActivity.png](Capturas_app_Zafe/05.DetalleProductoActivity.png) | ![06.NuevoProductoActivity.jpg](Capturas_app_Zafe/06.NuevoProductoActivity.jpg) |
 ---
 
-## 4. Endpoints que usa la app
+## 5. Endpoints que usa la app
 
 La app **no agrega ni modifica endpoints**: reutiliza la API del TP N.º 1 tal como está. Los nombres de los campos del JSON son los de la base: `nombre`, `codigo_barras`, `cantidad_stock`, `stock_minimo`, `fecha_vencimiento`, `proveedor`, `ubicacion`, `precio_unitario`.
 
@@ -100,7 +108,7 @@ La app **no agrega ni modifica endpoints**: reutiliza la API del TP N.º 1 tal c
 
 ---
 
-## 5. Servicio cloud
+## 6. Servicio cloud
 
 **Elegido: Firebase Authentication** (requisito R4), con correo y contraseña.
 
@@ -114,7 +122,7 @@ La app **no agrega ni modifica endpoints**: reutiliza la API del TP N.º 1 tal c
 
 ---
 
-## 6. Decisiones de diseño
+## 7. Decisiones de diseño
 
 **Organización de pantallas.** Cada pantalla es una Activity con una sola responsabilidad: ingreso, alta de usuario, lista, detalle y formulario. El formulario se reutiliza para crear y para editar. La lista se arma en `HomeActivity` y cada tarjeta se infla desde `item_producto.xml`.
 
@@ -140,7 +148,7 @@ La app **no agrega ni modifica endpoints**: reutiliza la API del TP N.º 1 tal c
 
 ---
 
-## 7. Limitaciones conocidas
+## 8. Limitaciones conocidas
 
 - **La API se duerme.** Está en un servicio gratuito: la primera consulta después de un rato tarda entre 30 y 60 segundos. La app amplía el tiempo de espera para no cortar.
 - **Cambio de proveedor.** El backend del TP N.º 1 estaba en Railway y su período de prueba terminó. Se volvió a publicar en Render + TiDB Cloud.
@@ -149,7 +157,7 @@ La app **no agrega ni modifica endpoints**: reutiliza la API del TP N.º 1 tal c
 - **No se probó el caso de un producto inexistente (id borrado)
 ---
 
-## 8. Backend y despliegue (requisito R8)
+## 9. Backend y despliegue (requisito R8)
 
 El backend es el del TP N.º 1 (PHP + MySQL), sin cambios de endpoints. Está en https://github.com/Yani-V/zafe-app-upso-g20. El repositorio ya incluye un `Dockerfile` y el script de la base en `sql/script.sql`.
 
@@ -173,7 +181,7 @@ El backend es el del TP N.º 1 (PHP + MySQL), sin cambios de endpoints. Está en
 
 ---
 
-## 9. Cómo probar los casos de error
+## 10. Cómo probar los casos de error
 
 1. **Modo avión:** activar el modo avión y tocar Guardar o abrir la lista. La app avisa que no hay conexión y no se cierra.
 2. **Datos inválidos:** dejar el nombre vacío, escribir un código de barras de menos de 13 dígitos o un vencimiento mal escrito (por ejemplo `10-10-26`). La app muestra el mensaje de validación y no envía nada.
