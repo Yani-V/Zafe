@@ -26,10 +26,9 @@ El proyecto ZAFE comenzó como trabajo grupal en el TP N.º 1. Desde el TP N.º 
 | Proveedor de la API (PHP)           | Render (servicio web gratuito con Docker)              |
 | Proveedor de la base de datos       | TiDB Cloud (MySQL compatible, plan gratuito)           |
 | Servicio cloud de la app            | Firebase Authentication                                |
-| Usuario de prueba para los docentes | email: docente@zafe.com / contraseña: Zafe1234]        |
 | Video de demostración               | https://youtube.com/shorts/NTWXn6naa3Y                 |
 | Video de demostración Modo Avión    | https://youtube.com/shorts/fB_WoAWsB5k                 |
-
+|----------------------------------------------------------------------------------------------|
 ---
 
 ## 2. Cómo correrla
