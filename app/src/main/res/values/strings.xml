@@ -2,6 +2,43 @@
     <string name="app_name">Zafe</string>
     <string name="slogan_zafe">Controlá tu inventario, los vencimientos y la reposición.</string>
     <string name="logo_zafe">Logo de ZAFE</string>
+
     <string name="crear_cuenta"><u>Crear cuenta</u></string>
     <string name="ingresar"><u>Ingresar</u></string>
+    <string name="iniciar_sesion">Iniciar sesión</string>
+    <string name="nombre">Nombre</string>
+    <string name="email">Email</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="confirmar_contrasena">Confirmar contraseña</string>
+    <string name="btn_crear_cuenta">Crear cuenta</string>
+    <string name="btn_ingresar">Ingresar</string>
+
+    <string name="titulo_home">Mis productos</string>
+    <string name="btn_nuevo_producto">Nuevo producto</string>
+    <string name="sin_productos">Todavía no tenés productos</string>
+
+    <string name="titulo_nuevo_producto">Nuevo producto</string>
+    <string name="nombre_producto">Nombre del producto</string>
+    <string name="cantidad">Cantidad</string>
+    <string name="vencimiento">Fecha de vencimiento</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="btn_cancelar">Cancelar</string>
+
+    <string name="titulo_detalle">Detalle del producto</string>
+    <string name="btn_editar">Editar</string>
+    <string name="btn_eliminar">Eliminar</string>
+    <string name="btn_volver">Volver</string>
+
+    <string name="error_campos_vacios">Completá todos los campos</string>
+    <string name="error_email_invalido">Email inválido</string>
+    <string name="error_contrasena_corta">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_login">Email o contraseña incorrectos</string>
+    <string name="error_registro">No se pudo crear la cuenta</string>
+    <string name="error_conexion">Error de conexión. Revisá tu internet</string>
+    <string name="exito_guardado">Producto guardado</string>
+    <string name="exito_eliminado">Producto eliminado</string>
+    <string name="exito_cuenta_creada">Cuenta creada correctamente</string>
+
+    <string name="cargando">Cargando...</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
 </resources>
