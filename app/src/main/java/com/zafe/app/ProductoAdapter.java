@@ -19,6 +19,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.VH> {
     }
 
     private final AlHacerClic listener;
+    // todos = lista completa de la API. visibles = la que se muestra según el buscador
     private final List<Producto> todos = new ArrayList<>();
     private final List<Producto> visibles = new ArrayList<>();
 
@@ -34,6 +35,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.VH> {
         notifyDataSetChanged();
     }
 
+    // Filtra sin pedirle nada a la API: busca por nombre o código, sin importar mayúsculas
     public void filtrar(String texto) {
         String q = texto == null ? "" : texto.trim().toLowerCase(Locale.getDefault());
         visibles.clear();

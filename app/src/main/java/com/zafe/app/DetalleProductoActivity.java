@@ -39,6 +39,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
         btnEliminarr = findViewById(R.id.btnEliminarr);
         btnEditar = findViewById(R.id.btnEditar);
 
+        // El detalle no pide nada a la API: usa los extras que le mandó el Home
         Intent intent = getIntent();
         idProducto = intent.getStringExtra("id");
         String nombre = intent.getStringExtra("nombre");
@@ -56,6 +57,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
             String estado = ProductoUtil.estado(intent.getStringExtra("stock"), intent.getStringExtra("minimo"), vencimiento);
             ProductoUtil.aplicarEstado(txtEstado, estado);
 
+            // Solo muestra la alerta si está vencido, con cuántos días
             if (ProductoUtil.VENCIDO.equals(estado)) {
                 long dias = ProductoUtil.diasVencido(ProductoUtil.parseFecha(vencimiento));
                 txtAlerta.setText("Venció el " + vencimiento + ", hace " + dias + (dias == 1 ? " día." : " días."));
@@ -68,6 +70,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
         btnVolver.setOnClickListener(v -> finish());
 
         btnEliminarr.setOnClickListener(v -> {
+            // Evita doble borrado si se toca dos veces rápido
             btnEliminarr.setEnabled(false);
             int id = 0;
             try {
@@ -83,6 +86,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
                 public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                     if (response.isSuccessful()) {
                         Toast.makeText(DetalleProductoActivity.this, "Producto eliminado", Toast.LENGTH_SHORT).show();
+                        // Al volver al Home, onResume recarga la lista y ya no aparece
                         finish();
                     } else {
                         btnEliminarr.setEnabled(true);
@@ -99,6 +103,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
         });
 
         btnEditar.setOnClickListener(v -> {
+            // Reutiliza los mismos extras: NuevoProductoActivity detecta que es edición
             Intent i = new Intent(DetalleProductoActivity.this, NuevoProductoActivity.class);
             i.putExtras(intent.getExtras() != null ? intent.getExtras() : new Bundle());
             startActivity(i);

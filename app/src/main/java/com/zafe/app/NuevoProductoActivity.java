@@ -42,6 +42,7 @@ public class NuevoProductoActivity extends AppCompatActivity {
         nuevoBtnGuardar = findViewById(R.id.nuevoBtnGuardar);
         nuevoBtnVolver = findViewById(R.id.nuevoBtnVolver);
 
+        // Si viene con extras, es edición: se precargan los datos y se guarda el id
         if (getIntent().hasExtra("nombre")) {
             idEditar = getIntent().getStringExtra("id");
             nuevoLabelTitulo.setText("Editar producto");
@@ -66,11 +67,13 @@ public class NuevoProductoActivity extends AppCompatActivity {
             }
             nuevoErrorNombre.setVisibility(View.GONE);
             String codigo = nuevoInputCodigoBarras.getText().toString().trim();
+            // Solo valida si se escribió algo: el código es opcional, pero si está, debe ser EAN-13
             if (!codigo.isEmpty() && codigo.length() != 13) {
                 Toast.makeText(this, "El código debe tener 13 dígitos", Toast.LENGTH_SHORT).show();
                 return;
             }
             String vencimientoUi = nuevoInputVencimiento.getText().toString().trim();
+            // El vencimiento es opcional, pero si se escribe debe ser dd/mm/aaaa
             if (!vencimientoUi.isEmpty() && ProductoUtil.parseFecha(vencimientoUi) == null) {
                 Toast.makeText(this, "El vencimiento debe tener el formato dd/mm/aaaa", Toast.LENGTH_SHORT).show();
                 return;
@@ -82,13 +85,16 @@ public class NuevoProductoActivity extends AppCompatActivity {
             producto.setCantidadStock((int)ProductoUtil.parseNumero(nuevoInputCantidadStock.getText().toString()));
             producto.setStockMinimo((int)ProductoUtil.parseNumero(nuevoInputStockMinimo.getText().toString()));
             producto.setPrecioUnitario(ProductoUtil.parseNumero(nuevoInputPrecio.getText().toString()));
+            // La UI usa dd/mm/aaaa, la API usa AAAA-MM-DD
             producto.setFechaVencimiento(ProductoUtil.fechaUiAApi(vencimientoUi));
             producto.setProveedor(nuevoInputProveedor.getText().toString().trim());
             producto.setUbicacion(nuevoInputUbicacion.getText().toString().trim());
 
+            // Evita doble guardado si se toca dos veces rápido
             nuevoBtnGuardar.setEnabled(false);
 
             Call<ResponseBody> llamada;
+            // Misma pantalla para crear y editar: cambia solo la llamada
             if (idEditar == null) {
                 llamada = ApiCliente.get().crear(producto);
             } else {
@@ -102,6 +108,7 @@ public class NuevoProductoActivity extends AppCompatActivity {
                     nuevoBtnGuardar.setEnabled(true);
                     if (response.isSuccessful()) {
                         Toast.makeText(NuevoProductoActivity.this, "Producto guardado", Toast.LENGTH_SHORT).show();
+                        // CLEAR_TOP evita apilar varios Home al guardar
                         Intent i = new Intent(NuevoProductoActivity.this, HomeActivity.class);
                         i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                         startActivity(i);

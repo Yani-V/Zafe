@@ -62,6 +62,7 @@ public class HomeActivity extends AppCompatActivity {
         home_btnProductoZafe.setOnClickListener(v ->
                 startActivity(new Intent(HomeActivity.this, NuevoProductoActivity.class)));
 
+        // El buscador filtra en vivo, sin pedirle nada a la API
         home_buscarZafe.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
@@ -79,6 +80,7 @@ public class HomeActivity extends AppCompatActivity {
         cargarProductos();
     }
 
+    // Cancela la llamada si se sale de la pantalla, para no filtrar memoria ni actualizar vistas muertas
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -108,10 +110,12 @@ public class HomeActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<List<Producto>> call, Throwable t) {
+                // Si la llamada fue cancelada a propósito, no mostramos error
                 if (call.isCanceled()) {
                     return;
                 }
                 home_progreso.setVisibility(View.GONE);
+                // IOException = problema de red / servidor dormido (Render)
                 if (t instanceof IOException) {
                     mostrarMensaje("Sin conexión o el servidor no responde. Revisá internet e intentá de nuevo en unos segundos.");
                 } else {
